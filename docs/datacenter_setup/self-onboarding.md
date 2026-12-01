@@ -34,8 +34,10 @@ The tool checks all of this first and prints every check as PASS or FAIL. If a c
 Log in to the machine and run:
 
 ```shell
-curl -fsSL https://storage.googleapis.com/cloudrift-releases/stable/self-onboard/PLACEHOLDER-BOOTSTRAP-SCRIPT | sudo bash
+curl -fsSL https://storage.googleapis.com/cloudrift-releases/stable/self-onboard/self-onboard.sh | sudo bash
 ```
+
+The script downloads the tool, checks it and unpacks it to `/opt/cloudrift-self-onboard`, then starts the installer.
 
 If you prefer to look at what you run first, download the bundle, check its sha256 and start the installer yourself:
 
@@ -44,9 +46,10 @@ curl -fLO https://storage.googleapis.com/cloudrift-releases/stable/self-onboard/
 curl -fLO https://storage.googleapis.com/cloudrift-releases/stable/self-onboard/cloudrift-self-onboard-latest.tar.gz.sha256
 sha256sum -c cloudrift-self-onboard-latest.tar.gz.sha256
 tar -xzf cloudrift-self-onboard-latest.tar.gz
-cd cloudrift-self-onboard
-sudo ./self-onboard/install.sh
+sudo ./cloudrift-self-onboard/self-onboard/install.sh
 ```
+
+These URLs go live when the first version of the tool is published.
 
 The bundle contains a `README.md` with the same steps and a `SKILL.md` you can give to your own coding agent.
 
@@ -63,8 +66,7 @@ The tool asks for:
 - your API key (hidden while you type).
 
 Then it prepares the machine. The machine reboots once in the middle and your connection drops; the setup continues
-by itself after the boot. On the machines it was tested on, the whole run took about 10 to 15 minutes. Yours may take
-longer.
+by itself after the boot. The whole run takes about 15 to 40 minutes.
 
 After the reboot, log in again and check the result:
 
@@ -80,7 +82,7 @@ the id and the status of your onboarding request.
 - **CloudRift reviews the request.** Until it is approved, the machine is not listed on the marketplace.
 - **You can test the machine meanwhile.** Before the approval, you, the owner of the account, can rent the machine
   free of charge by naming its node: take the node ID from `rift node list` and pass it as `--node` to
-  [`rift instance rent`](../cli-interface/instance-management). Nobody else can rent it.
+  [`rift instance rent`](../cli-interface/instance-management). No other customer can rent it.
 - **The first approval approves you as a provider.** The machine is then listed on the marketplace.
 - **Further machines need no review.** Once you are approved, the request of every further machine is accepted at
   once, and you switch the machine's listing on in the [console](https://console.cloudrift.ai) when you are ready.
@@ -88,11 +90,13 @@ the id and the status of your onboarding request.
 ## More Machines
 
 The tool stores your answers in `/var/lib/rift-self-onboard/input-manifest.yml`. The file holds nothing specific to
-the machine. Copy it to the next machine and run the tool there with `--manifest`:
+the machine. Copy it to the next machine, for example as `answers.yml`, and run the tool there with `--manifest`:
 
 ```shell
-sudo ./self-onboard/install.sh --manifest input-manifest.yml
+curl -fsSL https://storage.googleapis.com/cloudrift-releases/stable/self-onboard/self-onboard.sh | sudo bash -s -- --manifest answers.yml
 ```
+
+With the downloaded bundle, the same is `sudo ./cloudrift-self-onboard/self-onboard/install.sh --manifest answers.yml`.
 
 On a machine with NVIDIA GPUs add `--accept-gpu-passthrough`. With a manifest the tool asks only for the API key.
 The disk selection in the file is applied without a question on every machine you run it on, so check each
