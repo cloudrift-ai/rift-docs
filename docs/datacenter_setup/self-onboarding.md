@@ -1,15 +1,20 @@
 ---
 sidebar_position: 1.5
 title: Onboard Your Own Machine
-description: Set up your own Ubuntu 24.04 machine as a CloudRift node with one command and submit it for review. For compute providers.
+description: Become a CloudRift provider, then set up your own Ubuntu 24.04 machines as CloudRift nodes with one command each. For compute providers.
 keywords: [CloudRift provider, self-onboarding, onboard machine, compute provider, GPU node, CPU node, datacenter setup, rent out GPU]
 ---
 
 # Onboard Your Own Machine
 
 The self-onboarding tool turns a fresh Ubuntu 24.04 machine into a CloudRift node that rents virtual machines to
-CloudRift customers. You run one command on the machine. The tool checks the machine, prepares it, registers it
-under your CloudRift account and sends an onboarding request that CloudRift reviews.
+CloudRift customers. Onboarding takes two steps:
+
+1. **Become a provider.** You send a request to become a provider once. CloudRift reviews it.
+2. **Onboard your machines.** After the approval you run one command on each machine. The tool checks the machine,
+   prepares it and adds it to your provider at once, with no further review.
+
+Until your provider request is approved, the tool cannot onboard any machine.
 
 :::warning
 
@@ -26,18 +31,37 @@ goes dark. The machine reboots once during the setup. Use a machine that does no
 - At least one blank disk of about 110 GB or more (no partitions, not mounted). It holds the disks of the virtual machines.
 - Virtualization (VT-x or AMD-V) and the IOMMU (VT-d or AMD-Vi) switched on in the BIOS.
 - A CloudRift account and an API key. Create the key at [console.cloudrift.ai/keys](https://console.cloudrift.ai/keys).
+- For step 2, an approved provider request (step 1).
 
 The tool checks all of this first and prints every check as PASS or FAIL. If a check fails, it changes nothing.
 
-## Run It
+## Step 1: Become a Provider
 
-Log in to the machine and run:
+Run the provider request script in the self-onboarding bundle (see [Download the Bundle](#download-the-bundle)). You
+can run it on any machine with your API key; it changes nothing on the machine. It asks for:
+
+- your provider name (3 to 64 characters), as customers will see it;
+- a short tag (2 to 12 lower-case letters or digits). It ends the names of your datacenters and instance types, for
+  example `us-councilbluffs-acme-1`;
+- a contact name and email address;
+- your company's legal name, country and, optionally, website;
+- optionally, the capacity you plan to offer, for example `4 machines with 8x RTX 4090 in Q1`.
+
+CloudRift reviews the request and approves it or rejects it with a reason. While it is pending you can run the script
+again to change your answers. After a rejection you can send a new request. The approval creates your provider, with
+your account as its owner.
+
+## Step 2: Onboard a Machine
+
+Once your provider is approved, log in to the machine and run:
 
 ```shell
 curl -fsSL https://storage.googleapis.com/cloudrift-releases/stable/self-onboard/self-onboard.sh | sudo bash
 ```
 
 The script downloads the tool, checks it and unpacks it to `/opt/cloudrift-self-onboard`, then starts the installer.
+
+### Download the Bundle
 
 If you prefer to look at what you run first, download the bundle, check its sha256 and start the installer yourself:
 
@@ -55,9 +79,8 @@ The bundle contains a `README.md` with the same steps and a `SKILL.md` you can g
 
 ## What Happens
 
-The tool asks for:
+The tool asks only about the machine:
 
-- your company name, and a short tag (2 to 12 lower-case letters or digits). Use the same tag on every machine of yours;
 - the datacenter: the name of one you already have, or a new one with its city, country and coordinates;
 - whether virtual machines get public IP addresses. Answer no unless CloudRift asked you otherwise;
 - your price in USD per hour: per GPU on a GPU machine, per machine otherwise;
@@ -74,18 +97,13 @@ After the reboot, log in again and check the result:
 sudo /var/lib/rift-self-onboard/tool/self-onboard/install.sh --status
 ```
 
-It shows whether the setup is still running, finished or failed, and what to do next. When it has finished, it shows
-the id and the status of your onboarding request.
+It shows whether the setup is still running, finished or failed, and what to do next.
 
 ## After It Finishes
 
-- **CloudRift reviews the request.** Until it is approved, the machine is not listed on the marketplace.
-- **You can test the machine meanwhile.** Before the approval, you, the owner of the account, can rent the machine
-  free of charge by naming its node: take the node ID from `rift node list` and pass it as `--node` to
-  [`rift instance rent`](../cli-interface/instance-management). No other customer can rent it.
-- **The first approval approves you as a provider.** The machine is then listed on the marketplace.
-- **Further machines need no review.** Once you are approved, the request of every further machine is accepted at
-  once, and you switch the machine's listing on in the [console](https://console.cloudrift.ai) when you are ready.
+The machine is onboarded at once: it is a node of your provider, in the datacenter you chose, with an instance type
+that matches its hardware. Its marketplace listing starts off, so no customer can rent it yet. Switch the listing on in
+the [console](https://console.cloudrift.ai), or with `POST /api/v1/nodes/set_marketplace_listing`, when you are ready.
 
 ## More Machines
 
@@ -102,8 +120,8 @@ On a machine with NVIDIA GPUs add `--accept-gpu-passthrough`. With a manifest th
 The disk selection in the file is applied without a question on every machine you run it on, so check each
 machine's disks first (`lsblk`).
 
-Do not copy `/var/lib/rift-self-onboard/manifest.yml` to another machine: that file is the request of the machine it
-was written on.
+Do not copy `/var/lib/rift-self-onboard/manifest.yml` to another machine: that file describes the machine it was
+written on.
 
 ## If Something Fails
 
@@ -113,7 +131,7 @@ root with one of these flags:
 | Flag | What it does |
 |---|---|
 | `--status` | Shows the outcome of the latest run and the next steps. |
-| `--submit-only` | Sends the stored onboarding request again. It changes nothing on the machine. Use it when the machine is prepared but the request could not be sent. |
+| `--submit-only` | Onboards the prepared machine again from the stored data. It changes nothing on the machine. Use it when the machine is prepared but could not be onboarded. |
 | `--support-bundle` | Writes one archive under `/root/` with the status, the log and your answers. It never contains your API key. |
 
 If a check or a step failed, fix what the message names and run the installer again; it continues where it stopped.
