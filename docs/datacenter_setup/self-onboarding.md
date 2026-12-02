@@ -37,8 +37,15 @@ The tool checks all of this first and prints every check as PASS or FAIL. If a c
 
 ## Step 1: Become a Provider
 
-Run the provider request script in the self-onboarding bundle (see [Download the Bundle](#download-the-bundle)). You
-can run it on any machine with your API key; it changes nothing on the machine. It asks for:
+Download and unpack the bundle as in [Download the Bundle](#download-the-bundle), then run its provider request
+script. You can run it on any machine with python3 and your API key; it needs no root and changes nothing on the
+machine:
+
+```shell
+./cloudrift-self-onboard/self-onboard/request-provider.sh
+```
+
+It asks for:
 
 - your provider name (3 to 64 characters), as customers will see it;
 - a short tag (2 to 12 lower-case letters or digits). It ends the names of your datacenters and instance types, for
@@ -47,8 +54,9 @@ can run it on any machine with your API key; it changes nothing on the machine. 
 - your company's legal name, country and, optionally, website;
 - optionally, the capacity you plan to offer, for example `4 machines with 8x RTX 4090 in Q1`.
 
-CloudRift reviews the request and approves it or rejects it with a reason. While it is pending you can run the script
-again to change your answers. After a rejection you can send a new request. The approval creates your provider, with
+CloudRift reviews the request and approves it or rejects it with a reason. Run
+`./cloudrift-self-onboard/self-onboard/request-provider.sh --status` to see where it stands. While it is pending you can
+run the script again to change your answers. After a rejection you can send a new request. The approval creates your provider, with
 your account as its owner.
 
 ## Step 2: Onboard a Machine
