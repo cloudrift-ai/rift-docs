@@ -18,7 +18,8 @@ Until your provider request is approved, the tool cannot onboard any machine.
 
 :::warning
 
-The tool formats the blank disks you choose, so everything on them is lost. On a machine with NVIDIA GPUs it hands
+The tool formats the blank disks you choose, so everything on them is lost. Without blank disks it uses free space on
+the system disk instead and formats nothing. On a machine with NVIDIA GPUs it hands
 the GPUs over to the virtual machines: the machine itself can no longer use them, and a screen connected to them
 goes dark. The machine reboots once during the setup. Use a machine that does nothing else.
 
@@ -27,8 +28,10 @@ goes dark. The machine reboots once during the setup. Use a machine that does no
 ## What You Need
 
 - A fresh machine with Ubuntu 24.04 on x86_64, root access (`sudo`) and an internet connection.
-- At least 4 CPU cores, 16 GB of RAM and 100 GB free on the system disk.
-- At least one blank disk of about 110 GB or more (no partitions, not mounted). It holds the disks of the virtual machines.
+- At least 4 CPU cores and 16 GB of RAM.
+- Room for the disks of the virtual machines, in one of these ways:
+  - a blank disk (no partitions, not mounted) of about 110 GB or more, and about 100 GB free on the system disk;
+  - no blank disk, and about 210 GB free on the system disk.
 - Virtualization (VT-x or AMD-V) and the IOMMU (VT-d or AMD-Vi) switched on in the BIOS.
 - A CloudRift account and an API key. Create the key at [console.cloudrift.ai/keys](https://console.cloudrift.ai/keys).
 - For step 2, an approved provider request (step 1).
@@ -92,7 +95,8 @@ The tool asks only about the machine:
 - the datacenter: the name of one you already have, or a new one with its city, country and coordinates;
 - whether virtual machines get public IP addresses. Answer no unless CloudRift asked you otherwise;
 - your price in USD per hour: per GPU on a GPU machine, per machine otherwise;
-- which blank disks to format (`all` is usually right), and a typed `yes` to format them;
+- where the disks of the virtual machines go: which blank disks to format (`all` is usually right, and falls back to
+  the system disk when there is no blank disk), or `file` for the system disk. Formatting needs a typed `yes`;
 - on a GPU machine, a typed `yes` to hand the GPUs over to the virtual machines;
 - your API key (hidden while you type).
 
@@ -126,7 +130,7 @@ With the downloaded bundle, the same is `sudo ./cloudrift-self-onboard/self-onbo
 
 On a machine with NVIDIA GPUs add `--accept-gpu-passthrough`. With a manifest the tool asks only for the API key.
 The disk selection in the file is applied without a question on every machine you run it on, so check each
-machine's disks first (`lsblk`).
+machine's disks and free space first (`lsblk` and `df -h /`).
 
 Do not copy `/var/lib/rift-self-onboard/manifest.yml` to another machine: that file describes the machine it was
 written on.
