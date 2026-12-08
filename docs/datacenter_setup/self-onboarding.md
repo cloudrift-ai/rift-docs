@@ -59,7 +59,8 @@ once. Use hosts that do nothing else.
 
 - **Your computer:** macOS or Linux, with SSH access to each host as root or a `sudo` user.
 - **Each host:** Ubuntu 24.04 on x86_64, at least 4 CPU cores and 16 GB of RAM, virtualization and the IOMMU
-  enabled in the BIOS, and either a blank disk of 110 GB or more, or about 210 GB free on the system disk.
+  enabled in the BIOS, and either a blank disk of 110 GB or more plus about 100 GB free on the system disk, or about
+  210 GB free on the system disk.
 
 The tool checks all of this before it changes anything.
 
@@ -82,7 +83,8 @@ where it stopped.
 
 :::
 
-To provision the host you are working on, get the tools there and give `localhost` as its address.
+To provision the host you are working on, get the tools there and give `localhost` as its address. The tool stops when
+the host needs its reboot; reboot it and run the same command again.
 
 ### 3. List Your Nodes
 
