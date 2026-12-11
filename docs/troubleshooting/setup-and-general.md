@@ -86,6 +86,8 @@ If your instance shows "Ready" but SSH and services become unreachable:
 
 ## Billing & Account
 
+For how billing works in general, see [Billing and Balance](../features/billing.md).
+
 ### Charged for failed deployments
 
 Whether a boot that never finishes is billed depends on why it failed:

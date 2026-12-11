@@ -29,6 +29,6 @@ Reservations can be managed through the CloudRift Console, CLI, and REST API. Se
 
 :::tip
 
-For deposits larger than $2,500 (the Stripe payment limit), top up by invoice. Since v0.65.0, `POST /api/v1/account/invoices/create` sends you an invoice for $500 or more that you pay by bank transfer, and your balance is credited once the invoice is paid in full. `/invoices/list`, `/invoices/cancel` and `/invoices/pdf` list, cancel, and download your invoices. You can also contact us at [hello@cloudrift.ai](mailto:hello@cloudrift.ai) for account credit and invoicing.
+For deposits larger than $2,500 (the Stripe payment limit), top up by invoice and pay by bank transfer. See [Billing and Balance](./billing.md#by-invoice), or contact us at [hello@cloudrift.ai](mailto:hello@cloudrift.ai) for account credit and invoicing.
 
 :::
