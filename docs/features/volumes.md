@@ -31,6 +31,12 @@ Volumes are deleted when your account balance is depleted. Ensure you maintain a
 
 :::
 
+:::note
+
+A volume that is attached to an instance cannot be deleted (since v0.67.0). Terminate the instance first.
+
+:::
+
 ## Step-by-Step Guide
 
 ### Step 1: Choose a Supported Data Center

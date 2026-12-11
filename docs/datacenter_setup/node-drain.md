@@ -19,6 +19,8 @@ Begin the drain process on a node. This hides the node from the marketplace so n
 POST /api/v1/nodes/drain
 ```
 
+Since v0.64.0, a node with running rentals needs at least two weeks of notice before the drain takes effect. If you need a shorter window, for example for an urgent hardware fault, contact CloudRift staff, who can approve it. While a node is draining, rentals pinned to it by node ID are refused, and customers see the maintenance notice on their personal and team instances.
+
 ### 2. Wait for Instances to Terminate
 
 Allow existing instances to finish their work or be migrated. Users are notified and can take action to move their workloads.

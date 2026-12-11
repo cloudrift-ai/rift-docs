@@ -230,6 +230,27 @@ Some newer NVIDIA GPUs (e.g. RTX PRO 6000) may require updated OVMF firmware to 
 
 :::
 
+## GPU Class Override
+
+Rift Desktop picks the PCIe layout of a GPU VM from the class of the host's GPUs, consumer or datacenter, which it reads from the host's PCI devices. On some hosts that guess is wrong, for example hosts that remove the GPUs' audio functions for bus reset. On such a host, set the class yourself (since v0.65.1):
+
+```shell
+sudo systemctl edit rift
+```
+
+Add the following, then save and restart the service:
+
+```ini
+[Service]
+Environment="RIFT_DESKTOP_GPU_CLASS=datacenter"
+```
+
+The value is `consumer` or `datacenter`.
+
+## GPU Handover After a Rental
+
+Since v0.64.0, when a VM rental ends, Rift Desktop returns its GPUs to the host NVIDIA driver and verifies them, so `nvidia-smi` and DCGM on the host see idle GPUs. Because of this, ending a VM rental can take up to about a minute. A GPU that the driver refuses stays unrentable until it passes the check again.
+
 ## AMD SR-IOV (GIM) GPU Passthrough
 
 CloudRift supports AMD SR-IOV (GIM) GPU passthrough for virtual machines, enabling multi-GPU virtual function (VF) assignment. This allows AMD Instinct GPUs to be shared across multiple VMs. See the [AMD GPU Support](../features/amd-gpu.md) page for more details.

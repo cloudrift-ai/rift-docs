@@ -88,10 +88,41 @@ If your instance shows "Ready" but SSH and services become unreachable:
 
 ### Charged for failed deployments
 
-If an instance fails to initialize and you're charged:
+Whether a boot that never finishes is billed depends on why it failed:
 
-- Billing stops when you press the **Stop** button.
-- Contact support on [Discord](https://discord.gg/u8YZZJXdnr) for a refund on failed deployments.
+- **The platform failed the boot** (for example the node stopped reporting, or the host stopped the VM): you are not billed, and the funds held for the boot are returned.
+- **You stopped the instance while it was booting**: you are billed for the time the boot took. Billing stops when you press the **Stop** button.
+- **The VM runs your own software and never reports ready** (a custom image, a saved environment, or your own cloud-init): since v0.67.0 the boot is billed when the instance ends. Keep the VM's SSH port reachable so the platform can see that it is up.
+
+If you think a failed deployment was billed by mistake, contact support on [Discord](https://discord.gg/u8YZZJXdnr).
+
+### Rent is refused with "Insufficient balance"
+
+Starting an on-demand instance sets aside 16 minutes of its hourly price for the boot. If your account can't cover that amount, the rent is refused with a `400` "Insufficient balance" error instead of starting an instance that would stop seconds later. Top up your balance and try again. Reservation rentals are not affected.
+
+### Available funds are lower than the balance
+
+Funds set aside for an instance's boot or for a reservation's prepayment are held until the charge posts. A hold doesn't change the balance shown and doesn't appear as a transaction, but the held funds can't be spent on anything else. Through the API, account info lists them as `holds`, and `transactions/list` with `with_holds` shows them next to your transactions.
+
+### Instance stopped on its own
+
+When the balance runs out, running on-demand instances are stopped. Such an instance reports `end_reason: "InsufficientBalance"` in `rift instance list --json` and in the API.
+
+### Billing while a provider's server is unreachable
+
+Since v0.65.0 a rental is not billed while its node isn't reporting to CloudRift: compute, public IP, and attached volumes are all paused from 15 seconds after the node's last report, and billing resumes when the node is back. During the outage the instance shows `unavailable_since` in the API, and start, stop, reboot, pause, and resume are refused rather than queued.
+
+### Card payment asks for 3D Secure
+
+Depending on the email domain of your account, the first card payment or the first time you save a card requires 3D Secure verification with your bank. Auto top-up can't make that first payment, so complete one manual payment first. Password signups from such domains also have to solve a CAPTCHA.
+
+### Requests fail with `429 Too Many Requests`
+
+Logins, signups, password resets, verification emails, and team invites are rate limited. For example, failed password logins and 2FA codes are limited to 10 per 15 minutes per address. The response carries a `Retry-After` header that says how long to wait.
+
+### Card refunds
+
+A card refund appears among your account's transactions and is taken off the balance.
 
 ### Negative balance with no active instances
 

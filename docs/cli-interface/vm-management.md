@@ -25,7 +25,7 @@ To stop a running virtual machine instance:
 rift virt stop <instance_id>
 ```
 
-A stopped VM stays in VM listings (since v0.63.0), so you can find it again to start it. If the provider's node reboots, running VMs start again automatically, while VMs you stopped stay stopped.
+A stopped VM stays in VM listings (since v0.63.0), so you can find it again to start it. `rift virt list` shows the VMs of your own instances. If the provider's node reboots, running VMs start again automatically, while VMs you stopped stay stopped.
 
 To hard-reboot a rented VM that no longer responds, use [`rift instance reset`](./instance-management.md#resetting-an-instance).
 
@@ -41,6 +41,12 @@ rift virt resume <id_or_name>
 :::warning
 
 Billing continues while a VM is paused, since its resources stay allocated.
+
+:::
+
+:::note
+
+While a VM's node isn't reporting to CloudRift, start, stop, reboot, pause, and resume are refused instead of queued (since v0.65.0). The rental is not billed for that time. Try again once the node is back.
 
 :::
 

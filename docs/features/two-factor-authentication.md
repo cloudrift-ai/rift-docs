@@ -49,6 +49,16 @@ POST /api/v1/auth/totp/complete
 
 Submit the `partial_token` along with the current six-digit code from your authenticator app. On success, this returns a full session token.
 
+The `partial_token` only completes the login through `/api/v1/auth/totp/complete`; it is not accepted as a session token.
+
+### Google and GitHub Sign-In
+
+Since v0.67.0, two-factor authentication also applies when you sign in with Google or GitHub. After the browser sign-in, an account with 2FA enabled gets a `partial_token`, just as with a password login, and completes the login with a code through `/api/v1/auth/totp/complete`. In the CLI, `rift configure` asks for the six-digit code (CLI v0.67.0 or later).
+
+### Failed Attempts
+
+Failed password logins and 2FA codes are limited per address, 10 per 15 minutes by default. Further attempts get `429 Too Many Requests` with a `Retry-After` header.
+
 > **Note (v0.57.0):** The `pat` field has been removed from both `/api/v1/auth/login` and `/api/v1/auth/totp/complete` responses. Only the JWT session token is returned.
 
 ## Disabling 2FA

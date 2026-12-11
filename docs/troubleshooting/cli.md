@@ -22,7 +22,7 @@ If every `rift` command fails after a recent update:
 
 ### Commands fail with `unsupported version`
 
-The server rejects requests from outdated CLI builds when the protocol changes (most recently in v0.61.0 and v0.62.0 for `rift instance` commands). Run the installation script again to update:
+The server rejects requests from outdated CLI builds when the protocol changes (for example in v0.61.0 and v0.62.0 for `rift instance` commands). Run the installation script again to update:
 
 ```shell
 curl -L https://cloudrift.ai/install-rift.sh | sh
@@ -32,8 +32,16 @@ curl -L https://cloudrift.ai/install-rift.sh | sh
 
 `rift configure` supports signing in with Google or GitHub through the browser. If browser sign-in doesn't complete:
 
-1. **Update to the latest CLI** — CLI v0.60.4 fixed Google and GitHub sign-in and shows the failure reason in the terminal.
+1. **Update to the latest CLI** — CLI v0.60.4 fixed Google and GitHub sign-in and shows the failure reason in the terminal. If your account has two-factor authentication enabled, you need CLI v0.67.0 or later, which asks for the code after the browser sign-in.
 2. Use API keys for programmatic access instead.
+
+### Commands fail with a certificate error on Linux
+
+Since v0.64.2, `rift` verifies HTTPS certificates against the operating system's trust store instead of a bundled list. On a minimal Linux install or container image, install the system CA bundle:
+
+```shell
+sudo apt-get install ca-certificates
+```
 
 ## Docker Command Limitations
 

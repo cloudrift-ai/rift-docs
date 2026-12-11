@@ -28,6 +28,24 @@ Update team access on existing networks. You can:
 - Assign a network to a team (by ID or name) to restrict access to team members.
 - Set the team to null to make a network public.
 
+### External Addresses
+
+Each IP range of a network states how its addresses are reached from outside your network. Since v0.66.0 this is a required `ExternalAddressMapping` on every `NetworkIpRange`, with one of three values:
+
+| Mapping | Meaning |
+|---|---|
+| `Direct` | Instances are reachable at their internal IP address; there is no NAT. |
+| `NatIpRange` | 1:1 static NAT from the range onto an external range, given as `from` and `to`. |
+| `NatSingle` | Many-to-one NAT behind a single external IPv4 address or DNS hostname. |
+
+Use `NatSingle` with a DNS hostname if your public IP is not stable but a DNS record that follows it is. Customers then connect to their VMs through the hostname, and `rift instance ssh`, `list` and `inspect` show it in place of an IP address.
+
+:::warning
+
+This replaces the optional `external_from` and `external_to` fields on `/api/v1/network/add` and `/api/v1/network/list`. Scripts that send or read those fields need to be updated.
+
+:::
+
 ### Outbound Proxy
 
 If VMs in your datacenter must reach the internet through a proxy, you can set an optional outbound HTTP(S) proxy on a network, along with bypass targets for Docker and curl. New VMs that get an IP from that network are configured through cloud-init to use the proxy for APT, the Docker daemon, the Docker client, and curl. The proxy URL cannot contain credentials.

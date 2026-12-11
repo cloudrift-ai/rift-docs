@@ -7,7 +7,7 @@ keywords: [CloudRift CLI, rift agent, AI agent skill, Claude Code, Codex, Cursor
 
 # AI Agent Skills
 
-Since v0.62.1, the CloudRift CLI ships a skill that teaches coding agents how to use `rift`: finding your rentals, inspecting their hardware, and connecting over SSH. Both commands below work offline.
+Since v0.62.1, the CloudRift CLI ships a skill that teaches coding agents how to use `rift`: finding your rentals, inspecting their hardware, and connecting over SSH. Since v0.66.0 the guide and the skill also cover renting and terminating instances, [teams](../features/teams.md), and [allocations](../datacenter_setup/allocations.md), and explain how to tell personal rentals from team rentals. Both commands below work offline.
 
 ## Reading the Guide
 
