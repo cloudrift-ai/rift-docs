@@ -49,6 +49,13 @@ const config = {
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
+        // Same GA4 stream as www.cloudrift.ai (CloudRift property), so a
+        // visit that moves between docs and the website stays one session
+        // and reports split docs from www by hostname.
+        gtag: {
+          trackingID: 'G-TXYSTN38XV',
+          anonymizeIP: true,
+        },
       }),
     ],
   ],
