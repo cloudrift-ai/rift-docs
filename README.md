@@ -19,11 +19,13 @@ This command starts a local development server and opens up a browser window. Mo
 ### Build
 
 ```shell
-$ npm build
+$ npm run build
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+This command generates static content in the `build` directory. Run `npm test` to build the site and check the homepage redirect configuration and generated HTML without executing page scripts.
 
 ### Deployment
 
-Deployment is handled by the main repo: https://github.com/faircompute/cloudrift
+Vercel uses `vercel.json` to redirect `/` permanently to `/getting_started`. Docusaurus serves a linked HTML index at `/` when running locally without Vercel.
+
+After deployment, run `curl -sSIL --max-redirs 1 https://docs.cloudrift.ai/` to verify a single HTTP 308 to `/getting_started` followed by HTTP 200.

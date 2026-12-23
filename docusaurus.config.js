@@ -46,6 +46,10 @@ const config = {
           // Remove this to remove the "edit this page" links.
           editUrl: 'https://github.com/faircompute/fair-docs',
         },
+        sitemap: {
+          // Vercel redirects the root to Getting Started.
+          ignorePatterns: ['/'],
+        },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
@@ -79,6 +83,7 @@ const config = {
         logo: {
           alt: 'CloudRift Logo',
           src: 'img/cloudrift_vector.svg',
+          href: '/getting_started',
         },
         items: [
           {
