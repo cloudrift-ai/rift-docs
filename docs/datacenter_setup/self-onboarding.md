@@ -94,7 +94,7 @@ resource "cloudrift_network" "default" {
 }
 ```
 
-Then apply it with your API key:
+Then apply it with your personal API key. A team API key is refused.
 
 ```shell
 export CLOUDRIFT_TOKEN="<your API key>"
