@@ -170,7 +170,7 @@ resource "cloudrift_node" "gpu_01" {
 - Set `list_on_marketplace` to `false` to stop offering the node to new customers.
 - The block takes over a node that `provision-hosts.sh` has registered. It cannot create a node or move it to another
   site.
-- Removing the block leaves the node as it is. To take a node offline, see [Node Draining](./node-drain.md).
+- Removing the block takes the node off the marketplace, but does not drain it or delete it. To take a node offline, see [Node Draining](./node-drain.md).
 
 ## The Inventory
 
