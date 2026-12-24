@@ -11,7 +11,7 @@ Any CloudRift account can become a provider and rent out its own hosts as virtua
 
 ## How It Works
 
-It takes three steps:
+It takes four steps:
 
 1. **Provider request.** You ask once to become a provider. CloudRift reviews the request and, on approval, creates
    your provider with your account as its owner.
@@ -19,6 +19,7 @@ It takes three steps:
 3. **Host provisioning.** You run the provider tools on your own computer. They connect to your hosts over SSH,
    check them, install and configure everything a VM node needs, and register each host as a node of your
    provider, at your site and with an instance type that matches its hardware. Hosts need no further review.
+4. **Listing.** You list the nodes on the marketplace in Terraform when you want to rent them out.
 
 New nodes start unlisted, so you decide when customers can rent them.
 
@@ -87,7 +88,7 @@ resource "cloudrift_network" "default" {
     {
       from             = "203.0.113.100"
       to               = "203.0.113.149"
-      external_mapping = "Direct"
+      external_mapping = { type = "direct" }
     },
   ]
 }
@@ -104,7 +105,7 @@ terraform apply
 | Setting | What to give |
 |---|---|
 | `name` of the site | 3 to 41 lower-case letters, digits, `_` and `-`, starting with a letter or digit. It must be unique across CloudRift and cannot be changed later. |
-| `latitude`, `longitude` | Where the site is, in decimal degrees. |
+| `latitude`, `longitude` | Where the site is, in decimal degrees. Site coordinates are public: round them if the exact place should stay private. |
 | `name` of the network | 1 to 41 characters of the same kind, unique within the site. |
 | `gateway`, `netmask` | The network's gateway and prefix length. Each host's default network interface must have an address in this network. |
 | `ip_ranges` | 1 to 8 ranges for rentals. Leave out the gateway and the hosts' own addresses. |
@@ -152,15 +153,24 @@ where it stopped.
 To provision the host you are working on, get the tools there and give `localhost` as its address. The tool stops when
 the host needs its reboot; reboot it and run the same command again.
 
-### 3. List Your Nodes
-
-Switch the listing on in the [console](https://console.cloudrift.ai) when you are ready, or with:
-
-```
-POST /api/v1/nodes/set_marketplace_listing
-```
-
 To add hosts later, run the tool again with `--add-host`. Hosts already provisioned are left as they are.
+
+## List Your Nodes
+
+When a host is done, the tool prints its machine ID and a `cloudrift_node` block. Add the block to your Terraform
+configuration when you want to rent the node out, and run `terraform apply`:
+
+```hcl
+resource "cloudrift_node" "gpu_01" {
+  machine_id          = "3f0c1f6e-8a53-4a40-9f0e-0d6f0a7b9c11" # printed by provision-hosts.sh
+  list_on_marketplace = true
+}
+```
+
+- Set `list_on_marketplace` to `false` to stop offering the node to new customers.
+- The block takes over a node that `provision-hosts.sh` has registered. It cannot create a node or move it to another
+  site.
+- Removing the block leaves the node as it is. To take a node offline, see [Node Draining](./node-drain.md).
 
 ## The Inventory
 
@@ -183,7 +193,13 @@ all:
 If a site or network does not exist, the tool changes nothing on your hosts and prints the Terraform to add.
 
 An inventory from an earlier version of the tools has `cloudrift_datacenter` instead of `cloudrift_site`. The tool
-stops and tells you what to change.
+stops and tells you what to change. That version created your site for you: describe the site, and its network if it
+has one, in Terraform with the values they have, and import them before you run `terraform apply`:
+
+```shell
+terraform import cloudrift_site.ashburn us-ashburn-acme-1
+terraform import cloudrift_network.default us-ashburn-acme-1/default
+```
 
 ## Troubleshooting
 

@@ -33,7 +33,7 @@ resource "cloudrift_network" "private" {
     {
       from             = "10.20.0.100"
       to               = "10.20.0.149"
-      external_mapping = "Direct"
+      external_mapping = { type = "direct" }
     },
   ]
 }
@@ -46,19 +46,19 @@ Change the network in Terraform and run `terraform apply`:
 - Set `team_id` to reserve the network for the members of a team.
 - Remove `team_id` to open the network to every rental.
 
-Read the plan before you confirm it: Terraform may have to replace a network to change other settings.
+Only the team and the [outbound proxy](#outbound-proxy) can be changed in place. For any other change, such as a new IP range, Terraform replaces the network, which is refused while instances use it. Read the plan before you confirm it.
 
 ### External Addresses
 
-Each IP range of a network states how its addresses are reached from outside your network. Since v0.66.0 this is a required `ExternalAddressMapping` on every `NetworkIpRange`, with one of three values:
+Each IP range of a network states how its addresses are reached from outside your network. Since v0.66.0 this is required on every range, with one of three values:
 
-| Mapping | Meaning |
-|---|---|
-| `Direct` | Instances are reachable at their internal IP address; there is no NAT. |
-| `NatIpRange` | 1:1 static NAT from the range onto an external range, given as `from` and `to`. |
-| `NatSingle` | Many-to-one NAT behind a single external IPv4 address or DNS hostname. |
+| `external_mapping` in Terraform | In the API | Meaning |
+|---|---|---|
+| `{ type = "direct" }` | `Direct` | Instances are reachable at their internal IP address; there is no NAT. |
+| `{ type = "nat_range", from = "...", to = "..." }` | `NatIpRange` | 1:1 static NAT from the range onto an external range of the same length. |
+| `{ type = "nat_single", host = "..." }` | `NatSingle` | Many-to-one NAT behind a single external IPv4 address or DNS hostname. |
 
-Use `NatSingle` with a DNS hostname if your public IP is not stable but a DNS record that follows it is. Customers then connect to their VMs through the hostname, and `rift instance ssh`, `list` and `inspect` show it in place of an IP address.
+Use `nat_single` with a DNS hostname if your public IP is not stable but a DNS record that follows it is. Customers then connect to their VMs through the hostname, and `rift instance ssh`, `list` and `inspect` show it in place of an IP address.
 
 :::warning
 
@@ -68,11 +68,11 @@ This replaces the optional `external_from` and `external_to` fields on `/api/v1/
 
 ### Outbound Proxy
 
-If VMs at your site must reach the internet through a proxy, you can set an optional outbound HTTP(S) proxy on a network, along with bypass targets for Docker and curl. New VMs that get an IP from that network are configured through cloud-init to use the proxy for APT, the Docker daemon, the Docker client, and curl. The proxy URL cannot contain credentials.
+If VMs at your site must reach the internet through a proxy, you can set an optional outbound HTTP(S) proxy on a network with `egress_proxy_url`, along with bypass targets for Docker and curl in `no_proxy`. New VMs that get an IP from that network are configured through cloud-init to use the proxy for APT, the Docker daemon, the Docker client, and curl. The proxy URL cannot contain credentials.
 
 ### Deleting a Network
 
-Remove the network from your Terraform configuration and run `terraform apply`. Only the provider that owns the site, and CloudRift admins, can manage its networks.
+Remove the network from your Terraform configuration and run `terraform apply`. A network cannot be deleted while instances use it. Only the provider that owns the site, and CloudRift admins, can manage its networks.
 
 ## Visibility
 
