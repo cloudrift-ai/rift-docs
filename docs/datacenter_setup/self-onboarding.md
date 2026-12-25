@@ -11,7 +11,7 @@ Any CloudRift account can become a provider and rent out its own hosts as virtua
 
 ## How It Works
 
-It takes four steps:
+It takes three steps:
 
 1. **Provider request.** You ask once to become a provider. CloudRift reviews the request and, on approval, creates
    your provider with your account as its owner.
@@ -19,7 +19,6 @@ It takes four steps:
 3. **Host provisioning.** You run the provider tools on your own computer. They connect to your hosts over SSH,
    check them, install and configure everything a VM node needs, and register each host as a node of your
    provider, at your site and with an instance type that matches its hardware. Hosts need no further review.
-4. **Listing.** You list the nodes on the marketplace in Terraform when you want to rent them out.
 
 New nodes start unlisted, so you decide when customers can rent them.
 
@@ -157,20 +156,20 @@ To add hosts later, run the tool again with `--add-host`. Hosts already provisio
 
 ## List Your Nodes
 
-When a host is done, the tool prints its machine ID and a `cloudrift_node` block. Add the block to your Terraform
-configuration when you want to rent the node out, and run `terraform apply`:
+A new node is part of your provider at once, but customers cannot rent it until you list it. Open the node under
+**Nodes** in the [console](https://console.cloudrift.ai) and switch on **Listed on marketplace**. The switch is there
+while the node is online and not draining.
 
-```hcl
-resource "cloudrift_node" "gpu_01" {
-  machine_id          = "3f0c1f6e-8a53-4a40-9f0e-0d6f0a7b9c11" # printed by provision-hosts.sh
-  list_on_marketplace = true
-}
+You can also use the API, with your API key and the node ID that the tool prints:
+
+```shell
+curl -X POST https://api.cloudrift.ai/api/v1/nodes/set_marketplace_listing \
+  -H "X-API-Key: <your API key>" -H "Content-Type: application/json" \
+  -d '{"version": "2026-12-02", "data": {"selector": {"ById": ["<node ID>"]}, "list_on_marketplace": true}}'
 ```
 
-- Set `list_on_marketplace` to `false` to stop offering the node to new customers.
-- The block takes over a node that `provision-hosts.sh` has registered. It cannot create a node or move it to another
-  site.
-- Removing the block takes the node off the marketplace, but does not drain it or delete it. To take a node offline, see [Node Draining](./node-drain.md).
+Switch the listing off to stop offering the node to new customers; running rentals are not affected. To take a node
+offline, see [Node Draining](./node-drain.md).
 
 ## The Inventory
 

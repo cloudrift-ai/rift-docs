@@ -46,7 +46,7 @@ Change the network in Terraform and run `terraform apply`:
 - Set `team_id` to reserve the network for the members of a team.
 - Remove `team_id` to open the network to every rental.
 
-Only the team and the [outbound proxy](#outbound-proxy) can be changed in place. For any other change, such as a new IP range, Terraform replaces the network, and refuses to do so while instances use it. Read the plan before you confirm it.
+Only the team and the [outbound proxy](#outbound-proxy) can be changed in place. For any other change, such as a new IP range, Terraform replaces the network, which is refused while instances use it. Read the plan before you confirm it.
 
 ### External Addresses
 
@@ -72,7 +72,7 @@ If VMs at your site must reach the internet through a proxy, you can set an opti
 
 ### Deleting a Network
 
-Remove the network from your Terraform configuration and run `terraform apply`. Terraform refuses to delete a network while instances use it. Only the provider that owns the site, and CloudRift admins, can manage its networks.
+Remove the network from your Terraform configuration and run `terraform apply`. A network cannot be deleted while instances use it. Only the provider that owns the site, and CloudRift admins, can manage its networks.
 
 ## Visibility
 
