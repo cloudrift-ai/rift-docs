@@ -86,26 +86,28 @@ gets the GPU and nearly everything else. RAM is in GiB.
 
 | Threads | RAM | VM vCPU | VM RAM | Free RAM |
 |---|---|---|---|---|
-| 16 | 32 | 14 | 20 | 12 |
-| 16 | 64 | 14 | 52 | 12 |
-| 24 | 64 | 22 | 52 | 12 |
-| 32 | 64 | 30 | 52 | 12 |
+| 16 | 32 | 14 | 24 | 8 |
+| 16 | 64 | 14 | 56 | 8 |
+| 24 | 64 | 22 | 56 | 8 |
+| 32 | 64 | 30 | 56 | 8 |
 | 32 | 96 | 30 | 84 | 12 |
 | 32 | 128 | 30 | 116 | 12 |
-| 32 | 192 | 30 | 176 | 16 |
+| 32 | 192 | 30 | 180 | 12 |
 
 For any other PC:
 
 ```
 VM vCPU = threads - 2
-VM RAM  = installed RAM x 0.97 - 8 GiB, rounded down to a multiple of 4 GiB
+VM RAM  = installed RAM x 0.97 - 6 GiB, rounded down to a multiple of 4 GiB
 ```
 
-This keeps about 8 GiB for Linux, Libvirt and QEMU, less than on a server because only one VM runs. The formula starts
+This keeps about 6 GiB for Linux, Libvirt and QEMU, less than on a server because only one VM runs. The formula starts
 from 97% because firmware and integrated graphics take a larger share of a small machine's memory.
 
 - **The VM takes the GPU away from the host.** To keep a local screen while the VM runs, connect it to the CPU's
   integrated graphics.
+- **Don't go above 24 GiB on a 32 GiB machine.** Linux sees only about 30 GiB of it, and QEMU can need several GiB beyond
+  the RAM of the VM.
 - **If you also work on the machine**, or run containers or builds on it, leave at least 8 threads and 16 GiB to the host.
   With 32 threads and 64 GiB, that is a VM of 24 vCPUs and 44 GiB.
 - **Below 128 GiB, skip [huge pages](./memory).** CloudRift then doesn't limit VM memory to a pool, so only the size of
