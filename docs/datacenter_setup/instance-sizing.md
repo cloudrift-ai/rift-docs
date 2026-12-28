@@ -45,24 +45,25 @@ All values are in GiB.
 
 | Installed | RAM (8×) | Free (8×) | RAM (4×) | Free (4×) |
 |---|---|---|---|---|
-| 256 | 24 | 64 | 52 | 48 |
-| 384 | 40 | 64 | 84 | 48 |
+| 256 | 24 | 64 | 56 | 32 |
+| 384 | 40 | 64 | 88 | 32 |
 | 512 | 56 | 64 | 116 | 48 |
 | 768 | 88 | 64 | 180 | 48 |
-| 1024 | 120 | 64 | 240 | 64 |
-| 1536 | 184 | 64 | 368 | 64 |
+| 1024 | 120 | 64 | 244 | 48 |
+| 1536 | 180 | 96 | 368 | 64 |
 | 2048 | 244 | 96 | 492 | 80 |
-| 3072 | 372 | 96 | 744 | 96 |
-| 4096 | 496 | 128 | 992 | 128 |
+| 3072 | 368 | 128 | 744 | 96 |
+| 4096 | 496 | 128 | 996 | 112 |
 
 For any other server:
 
 ```
-RAM per GPU = (installed RAM x 0.98 - 32 GiB) / number of GPUs, rounded down to a multiple of 4 GiB
+RAM per GPU = (installed RAM x 0.98 - 8 GiB) / number of GPUs - 4 GiB, rounded down to a multiple of 4 GiB
 ```
 
-Linux reports about 2% less memory than is installed, so the formula starts from 98%. It then keeps at least 32 GiB
-for Linux, Libvirt and QEMU. "Free" in the table is counted from the installed RAM.
+Linux reports about 2% less memory than is installed, so the formula starts from 98%. It then keeps 8 GiB for Linux
+and Libvirt, and 4 GiB per GPU for QEMU, which needs memory of its own beyond the RAM of the VM. "Free" in the table
+is counted from the installed RAM.
 
 ### Example: 8 GPUs, 192 Threads, 2048 GiB
 
