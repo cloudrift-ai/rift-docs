@@ -63,6 +63,9 @@ For example, if you want to dedicate `2000 GB` to virtual machines with a `80 GB
 | 2048 GB          | 1760 (8x220) GB | 160 GB | 1920       | 128 GB          |
 | 4096 GB          | 3680 (8*460) GB | 200 GB | 3880       | 216 GB          |
 
+These examples are conservative. For larger VMs that leave less to the host, and the pool size that goes with them, see
+[VM Instance Sizing](./instance-sizing).
+
 Run the following command (it will take a while):
 ```
 echo 2000 | sudo tee /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages
